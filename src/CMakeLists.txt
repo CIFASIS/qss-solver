@@ -101,9 +101,9 @@ add_custom_target(reset-targets
     COMMAND cd ${CMAKE_CURRENT_SOURCE_DIR}/gui && ${CMAKE_COMMAND} -E rm -rf build
     COMMAND cd ${CMAKE_CURRENT_SOURCE_DIR}/usr && ${CMAKE_COMMAND} -E rm -rf build
     COMMAND cd ${PROJECT_LIB_DIR} && ${CMAKE_COMMAND} -E rm -rf *
-    COMMAND cd ${PROJECT_BIN_DIR} && ${CMAKE_COMMAND} -E rm mmoc
-    COMMAND cd ${PROJECT_BIN_DIR} && ${CMAKE_COMMAND} -E rm qss-solver
-    COMMAND cd ${PROJECT_BIN_DIR} && ${CMAKE_COMMAND} -E rm translate-sbml
+    COMMAND cd ${PROJECT_BIN_DIR} && ${CMAKE_COMMAND} -E rm -f mmoc
+    COMMAND cd ${PROJECT_BIN_DIR} && ${CMAKE_COMMAND} -E rm -f qss-solver
+    COMMAND cd ${PROJECT_BIN_DIR} && ${CMAKE_COMMAND} -E rm -f translate-sbml
 )
 
 

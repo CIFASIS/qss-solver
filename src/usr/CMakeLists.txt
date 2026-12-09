@@ -2,6 +2,11 @@ cmake_minimum_required(VERSION 3.16)
 
 project(MMOC-User-Libs)
 
+# Pin the C dialect to gnu17 (see engine/CMakeLists.txt).
+set(CMAKE_C_STANDARD 17)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+set(CMAKE_C_EXTENSIONS ON)
+
 
 
 # # Output directories
