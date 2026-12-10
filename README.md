@@ -231,17 +231,16 @@ The build is controlled by the CMake cache option `QSS_ENABLE_RETQSS`:
 * `ON`: retQSS is required. CMake stops with an error if a dependency is missing.
 * `OFF`: retQSS is not built.
 
-The top-level build (`src/build`) does not pass this option to the sub-builds, so set it in the engine and
-user library build directories. These directories are created by the first `make`. From the `src` folder:
+Set it when configuring the top-level build. It is forwarded to the engine and user library builds. From the
+`src` folder:
 
 ```bash
-cmake -DQSS_ENABLE_RETQSS=ON engine/build/debug
-cmake -DQSS_ENABLE_RETQSS=ON engine/build/release
-cmake -DQSS_ENABLE_RETQSS=ON usr/build
-cd build && make && make install
+mkdir -p build && cd build
+cmake -DQSS_ENABLE_RETQSS=ON ..
+make && make install
 ```
 
-To print the retQSS debug traces, also set `-DQSS_RETQSS_DEBUG=ON` in the engine build directories.
+To print the retQSS debug traces, also pass `-DQSS_RETQSS_DEBUG=ON`.
 
 When retQSS is built, `make install` installs:
 
@@ -252,6 +251,34 @@ When retQSS is built, `make install` installs:
 The matching μ-Modelica packages are in the `packages` folder: `retQSS.mo`, `retQSS_PIC.mo`, `retQSS_md.mo`,
 `retQSS_boids.mo`, `retQSS_covid19.mo` and `retQSS_indinf.mo`. retQSS models can only be simulated with the
 sequential QSS integrator.
+
+### Running the retQSS examples
+
+The examples are in `models/retqss`, one folder per model, each with its geometry in a `geom` folder:
+
+* `bouncing_ball`: a ball bouncing inside a 3D box.
+* `helix`: a particle following a helical trajectory in a 3D cube mesh.
+* `balls_and_rocks`: balls moving in a geometry with rocks that make them bounce.
+* `plasma`: a simple plasma model using the particle-in-cell method (uses `retQSS_PIC.mo`).
+* `boids`: 3D boids flocking inside a torus (uses `retQSS_boids.mo`).
+
+The models load their geometry from the relative path `geom/<file>.vtk`, so the simulation must be run from the
+example folder. With the `MMOC_*` environment variables set (see `bin/exportvars.sh`), compile and run a model
+from its folder:
+
+```bash
+cd models/retqss/bouncing_ball
+$MMOC_BIN/mmoc bouncing_ball.mo
+make -f bouncing_ball.makefile
+./bouncing_ball
+```
+
+The output trajectories (`.dat` files) and the simulation log (`bouncing_ball.log`) are written to the same
+folder. The other examples are run the same way, replacing `bouncing_ball` with the model name.
+
+The GUI runs simulations in `$MMOC_OUTPUT/<model>`. To run an example from the GUI, first copy its `geom` folder
+there, for example `mkdir -p $MMOC_OUTPUT/bouncing_ball && cp -r models/retqss/bouncing_ball/geom
+$MMOC_OUTPUT/bouncing_ball/`.
 
 ## Running on Windows (WSL)
 
