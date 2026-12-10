@@ -215,6 +215,71 @@ The simplest way to compile this package is:
 
 * Type `make help` to check the available targets and compile options.
 
+## retQSS (optional)
+
+retQSS is a geometry and particle tracking library for μ-Modelica models. It is built together with the engine
+(`make engine`) and the user libraries (`make usr`). It requires the following additional dependencies:
+
+* libcgal-dev (CGAL 5.0 or later, used header-only)
+* libgmp-dev
+* libmpfr-dev
+
+The build is controlled by the CMake cache option `QSS_ENABLE_RETQSS`:
+
+* `AUTO` (default): retQSS is built only if CGAL, GMP and MPFR are found. Otherwise CMake prints a warning and
+  the rest of the solver is built without it.
+* `ON`: retQSS is required. CMake stops with an error if a dependency is missing.
+* `OFF`: retQSS is not built.
+
+Set it when configuring the top-level build. It is forwarded to the engine and user library builds. From the
+`src` folder:
+
+```bash
+mkdir -p build && cd build
+cmake -DQSS_ENABLE_RETQSS=ON ..
+make && make install
+```
+
+To print the retQSS debug traces, also pass `-DQSS_RETQSS_DEBUG=ON`.
+
+When retQSS is built, `make install` installs:
+
+* `libretqss.a` (`libretqssd.a` for the debug build), the retQSS library.
+* `libretqss-pic.a`, `libretqss-md.a`, `libretqss-boids.a`, `libretqss-covid19.a` and `libretqss-indinf.a`, the
+  domain helper libraries.
+
+The matching μ-Modelica packages are in the `packages` folder: `retQSS.mo`, `retQSS_PIC.mo`, `retQSS_md.mo`,
+`retQSS_boids.mo`, `retQSS_covid19.mo` and `retQSS_indinf.mo`. retQSS models can only be simulated with the
+sequential QSS integrator.
+
+### Running the retQSS examples
+
+The examples are in `models/retqss`, one folder per model, each with its geometry in a `geom` folder:
+
+* `bouncing_ball`: a ball bouncing inside a 3D box.
+* `helix`: a particle following a helical trajectory in a 3D cube mesh.
+* `balls_and_rocks`: balls moving in a geometry with rocks that make them bounce.
+* `plasma`: a simple plasma model using the particle-in-cell method (uses `retQSS_PIC.mo`).
+* `boids`: 3D boids flocking inside a torus (uses `retQSS_boids.mo`).
+
+The models load their geometry from the relative path `geom/<file>.vtk`, so the simulation must be run from the
+example folder. With the `MMOC_*` environment variables set (see `bin/exportvars.sh`), compile and run a model
+from its folder:
+
+```bash
+cd models/retqss/bouncing_ball
+$MMOC_BIN/mmoc bouncing_ball.mo
+make -f bouncing_ball.makefile
+./bouncing_ball
+```
+
+The output trajectories (`.dat` files) and the simulation log (`bouncing_ball.log`) are written to the same
+folder. The other examples are run the same way, replacing `bouncing_ball` with the model name.
+
+The GUI runs simulations in `$MMOC_OUTPUT/<model>`. To run an example from the GUI, first copy its `geom` folder
+there, for example `mkdir -p $MMOC_OUTPUT/bouncing_ball && cp -r models/retqss/bouncing_ball/geom
+$MMOC_OUTPUT/bouncing_ball/`.
+
 ## Running on Windows (WSL)
 
 QSS Solver runs on Windows 11 inside Ubuntu under the Windows Subsystem for Linux (WSL). The GUI is displayed

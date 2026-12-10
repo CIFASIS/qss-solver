@@ -16,3 +16,7 @@ ChangeLog
 
 # Build folder.
 src/build/
+alerts.json
+.devcontainer/ubuntu-24.04/devcontainer.json
+.devcontainer/ubuntu-26.04/devcontainer.json
+containers/Containerfile.ubuntu26

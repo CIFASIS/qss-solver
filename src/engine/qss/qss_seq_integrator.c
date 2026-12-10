@@ -24,6 +24,7 @@
 #include <common/data.h>
 #include <common/simulator.h>
 #include <common/utils.h>
+#include <qss/qss_commands.h>
 #include <qss/qss_data.h>
 #include <qss/qss_frw.h>
 #include <qss/qss_integrator.h>
@@ -195,6 +196,10 @@ void QSS_SEQ_integrate(SIM_simulator simulate)
             simulationLog->handlers[index]++;
           }
 #endif
+          // Let external libraries (e.g. retQSS) that read the state
+          // trajectories keep the pre-event values: the handler below works on
+          // x in place.
+          QSS_CMD_beforeEventHandler(index);
           nRHSSt = event[index].nRHSSt;
           nLHSSt = event[index].nLHSSt;
           for (i = 0; i < nLHSSt; i++) {
@@ -256,11 +261,20 @@ void QSS_SEQ_integrate(SIM_simulator simulate)
 #endif
             }
           }
+          QSS_CMD_afterEventHandler(index);
           qssModel->events->zeroCrossing(index, q, d, a, t, zc);
           event[index].zcSign = sign(zc[0]);
+          // Compute the next time of every reinitialized state before
+          // recomputing the derivatives they influence: if a reinitialized
+          // state depends on another one (e.g. der(x) = v with reinit(x) and
+          // reinit(v) in the same handler), the derivative recomputation below
+          // must have the last word on its next time.
           for (i = 0; i < nLHSSt; i++) {
             j = event[index].LHSSt[i];
             QA_nextTime(quantizer, j, t, nextStateTime, x, lqu);
+          }
+          for (i = 0; i < nLHSSt; i++) {
+            j = event[index].LHSSt[i];
             int k, h;
             nSD = qssData->nSD[j];
             for (h = 0; h < nSD; h++) {

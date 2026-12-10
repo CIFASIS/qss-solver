@@ -85,8 +85,8 @@ void QSS_initializeDataStructs(QSS_simulator simulator)
 	MODEL_DATA_ACCESS(modelData)
 	int* states = (int*) malloc(1*sizeof(int));
 	int* outputs = (int*) malloc(1*sizeof(int));
-	QSS_allocDataMatrix(modelData);
 	simulator->time = QSS_Time(1,0,1,0,ST_Binary, NULL);
+	QSS_allocDataMatrix(modelData);
 	modelData->IT[_input_1] = _idx_y(0);
 	simulator->output = SD_Output("test_input",1,0,1,NULL,0,0,CI_Step,SD_Memory,MOD_output);
 	SD_output modelOutput = simulator->output;

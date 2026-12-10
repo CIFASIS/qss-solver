@@ -6,6 +6,7 @@ target_sources(
         array_use.cpp
         autonomous.cpp
         called_functions.cpp
+        component_references.cpp
         convert_condition.cpp
         convert_cont_red.cpp
         convert_disc_red.cpp

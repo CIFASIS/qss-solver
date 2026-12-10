@@ -123,9 +123,30 @@ string ExpressionPrinter::foldTraverseElement(AST_Expression exp)
   case EXPREAL:
     buffer << std::scientific << exp->getAsReal()->val();
     break;
-  case EXPSTRING:
-    buffer << exp->getAsString()->str();
+  case EXPSTRING: {
+    // Emit a C string literal (e.g. file names passed to external functions).
+    buffer << "\"";
+    for (char c : exp->getAsString()->str()) {
+      switch (c) {
+      case '"':
+        buffer << "\\\"";
+        break;
+      case '\\':
+        buffer << "\\\\";
+        break;
+      case '\n':
+        buffer << "\\n";
+        break;
+      case '\t':
+        buffer << "\\t";
+        break;
+      default:
+        buffer << c;
+      }
+    }
+    buffer << "\"";
     break;
+  }
   default:
     return "";
   }

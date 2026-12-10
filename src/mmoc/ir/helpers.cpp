@@ -53,8 +53,23 @@ std::ostream& operator<<(std::ostream& out, const ExternalFunction& e)
     AST_ExpressionListIterator it;
     unsigned int count = 0;
     foreach (it, e._args) {
-      Expression ex(current_element(it));
-      buffer << ex;
+      AST_Expression arg = current_element(it);
+      Expression ex(arg);
+      // Scalar output variables used as arguments of the external call must
+      // be passed by reference, so the external function can write them.
+      // With several outputs they are already pointer parameters of the
+      // generated wrapper; with a single output they are local doubles.
+      bool scalar_output_arg = false;
+      if (ex.isReference() && !arg->getAsComponentReference()->hasIndexes()) {
+        Option<Util::Variable> var = ex.reference();
+        if (var && var->isOutput() && !var->isArray()) {
+          scalar_output_arg = true;
+          buffer << (ModelConfig::instance().functionOutputs() ? "" : "&") << var->name();
+        }
+      }
+      if (!scalar_output_arg) {
+        buffer << ex;
+      }
       if (++count < e._args->size()) {
         buffer << ",";
       }

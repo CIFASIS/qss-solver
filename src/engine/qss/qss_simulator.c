@@ -114,6 +114,9 @@ void QSS_freeSimulator(QSS_simulator simulator)
 void QSS_simulatorEnd(SIM_simulator simulate)
 {
   QSS_simulator simulator = (QSS_simulator)simulate->state->sim;
+  // Let external libraries (e.g. retQSS) release resources that reference
+  // the simulator state before it is freed.
+  QSS_CMD_finish();
   QSS_freeSimulator(simulator);
   freeRandom();
 }
@@ -124,6 +127,9 @@ void QSS_simulate(SIM_simulator simulate)
   Random(simulator->settings->random_seed);
   INT_integrator integrator = INT_Integrator(simulate);
   getTime(simulator->stats->iTime);
+  // Register the root simulator before the model initialization so it is
+  // reachable from the initial algorithm (e.g. retQSS set up functions).
+  QSS_CMD_setRoot(simulator);
   QSS_initializeDataStructs(simulator);
   QSS_computeReinitAssign(simulator->data);
   // QSS_orderDataMatrix(simulator->data);

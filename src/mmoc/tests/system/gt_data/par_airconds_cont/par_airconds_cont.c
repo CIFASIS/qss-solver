@@ -278,6 +278,7 @@ void QSS_initializeDataStructs(QSS_simulator simulator)
 	int* discretes = (int*) malloc(16020*sizeof(int));
 	int* events = (int*) malloc(8011*sizeof(int));
 	int* outputs = (int*) malloc(1*sizeof(int));
+	simulator->time = QSS_Time(4002,8011,0,0,ST_Binary, NULL);
 	int _d1;
 	int _d2;
 	int i;
@@ -646,7 +647,6 @@ void QSS_initializeDataStructs(QSS_simulator simulator)
 		modelData->event[_idx_event_7(i)].direction = 1;
 		modelData->event[_idx_event_7(i)].relation = 2;
 	}
-	simulator->time = QSS_Time(4002,8011,0,0,ST_Binary, NULL);
 	simulator->output = SD_Output("par_airconds_cont",1,16020,4002,NULL,0,0,CI_Step,SD_Memory,MOD_output);
 	SD_output modelOutput = simulator->output;
 	modelOutput->nOD[_idx_out_exp_1]++;

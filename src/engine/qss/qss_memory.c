@@ -146,6 +146,10 @@ void M_writeFile(LG_log mem_log, LG_log file_log)
 #else
       out_idx = i;
 #endif
+      // Only the outputs in the current batch have an open file.
+      if (out_idx < output_init || out_idx >= output_end) {
+        continue;
+      }
       int index = 1;
       double dt = mem_log->state->output->sampled->period[i];
       if (dt == 0) {

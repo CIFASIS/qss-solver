@@ -62,7 +62,9 @@
 
 #define MAX_LPS 64
 
+#ifndef __cplusplus
 typedef char bool;
+#endif
 
 typedef char *string;
 

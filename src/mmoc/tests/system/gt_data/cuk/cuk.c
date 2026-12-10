@@ -241,6 +241,7 @@ void QSS_initializeDataStructs(QSS_simulator simulator)
 	int* discretes = (int*) malloc(5*sizeof(int));
 	int* events = (int*) malloc(3*sizeof(int));
 	int* outputs = (int*) malloc(4*sizeof(int));
+	simulator->time = QSS_Time(4,3,0,0,ST_Binary, NULL);
 	_C = 1.000000e-04;
 	_C1 = 1.000000e-04;
 	_DC = 2.500000e-01;
@@ -368,7 +369,6 @@ void QSS_initializeDataStructs(QSS_simulator simulator)
 	modelData->event[_idx_event_2].relation = 2;
 	modelData->event[_idx_event_3].direction = 0;
 	modelData->event[_idx_event_3].relation = 2;
-	simulator->time = QSS_Time(4,3,0,0,ST_Binary, NULL);
 	simulator->output = SD_Output("cuk",4,5,4,NULL,0,0,CI_Step,SD_Memory,MOD_output);
 	SD_output modelOutput = simulator->output;
 	modelOutput->nOS[_idx_out_exp_2]++;

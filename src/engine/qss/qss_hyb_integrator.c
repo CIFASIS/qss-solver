@@ -772,9 +772,15 @@ void QSS_HYB_integrate(SIM_simulator simulate)
           }
           qssModel->events->zeroCrossing(index, q, d, a, t, zc);
           event[index].zcSign = sign(zc[0]);
+          // Next times of reinitialized states first; the derivative
+          // recomputation below must have the last word (see
+          // qss_seq_integrator.c).
           for (i = 0; i < nLHSSt; i++) {
             j = event[index].LHSSt[i];
             QA_nextTime(quantizer, j, t, nextStateTime, x, lqu);
+          }
+          for (i = 0; i < nLHSSt; i++) {
+            j = event[index].LHSSt[i];
             int k, h;
             nSD = qssData->nSD[j];
             for (h = 0; h < nSD; h++) {

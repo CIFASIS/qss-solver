@@ -4,5 +4,6 @@
         "patoh.h": "c",
         "scotch.h": "c",
         "utils.h": "c"
-    }
+    },
+    "cmake.sourceDirectory": "/workspaces/qss-solver/src"
 }

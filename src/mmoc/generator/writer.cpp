@@ -20,6 +20,12 @@
 #include <iostream>
 #include <sstream>
 
+#ifndef _WIN32
+#include <unistd.h>
+#else
+#include <process.h>
+#endif
+
 #include "writer.hpp"
 
 #include <util/util.hpp>
@@ -201,20 +207,28 @@ void MemoryWriter::write(SymbolTable symbols, WRITER::Section s)
 FileWriter::FileWriter() : _indentStr(), _indent(0), _blockIndent(0)
 {
   for (int i = 0; i < SECTIONS; i++) {
-    stringstream name;
-    name << "/tmp/temp" << i;
-    _sections[i].open(name.str().c_str());
+    _sections[i].open(sectionFileName(i).c_str());
   }
 }
 
 FileWriter::~FileWriter()
 {
   for (int i = 0; i < SECTIONS; i++) {
-    stringstream name;
-    name << "/tmp/temp" << i;
     _sections[i].close();
-    remove(name.str().c_str());
+    remove(sectionFileName(i).c_str());
   }
+}
+
+// Section files must be unique per process and per writer instance: a fixed
+// name makes concurrent mmoc runs overwrite each other's sections.
+string FileWriter::sectionFileName(int section) const
+{
+  stringstream name;
+#ifndef _WIN32
+  name << "/tmp/";
+#endif
+  name << "mmoc_" << getpid() << "_" << this << "_" << section;
+  return name.str();
 }
 
 void FileWriter::removeFromSection(string str, WRITER::Section section) { return; }

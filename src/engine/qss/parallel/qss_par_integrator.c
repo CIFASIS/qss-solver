@@ -411,10 +411,18 @@ void QSS_PAR_internalEvent(QSS_simulator simulator)
         }
         qssModel->events->zeroCrossing(index, q, d, a, t, zc);
         event[index].zcSign = sign(zc[0]);
+        // Next times of reinitialized states first; the derivative
+        // recomputation below must have the last word (see
+        // qss_seq_integrator.c).
         for (i = 0; i < nLHSSt; i++) {
           j = event[index].LHSSt[i];
           if (qMap[j] > NOT_ASSIGNED) {
             QA_nextTime(quantizer, j, t, nextStateTime, x, lqu);
+          }
+        }
+        for (i = 0; i < nLHSSt; i++) {
+          j = event[index].LHSSt[i];
+          if (qMap[j] > NOT_ASSIGNED) {
             int k, h;
             int inf = 0;
             nSD = qssData->nSD[j];
@@ -799,10 +807,18 @@ void QSS_PAR_integrator(QSS_simulator simulator)
             }
             qssModel->events->zeroCrossing(index, q, d, a, t, zc);
             event[index].zcSign = sign(zc[0]);
+            // Next times of reinitialized states first; the derivative
+            // recomputation below must have the last word (see
+            // qss_seq_integrator.c).
             for (i = 0; i < nLHSSt; i++) {
               j = event[index].LHSSt[i];
               if (qMap[j] > NOT_ASSIGNED) {
                 QA_nextTime(quantizer, j, t, nextStateTime, x, lqu);
+              }
+            }
+            for (i = 0; i < nLHSSt; i++) {
+              j = event[index].LHSSt[i];
+              if (qMap[j] > NOT_ASSIGNED) {
                 int k, h;
                 int inf = 0;
                 nSD = qssData->nSD[j];

@@ -19,7 +19,11 @@
  ******************************************************************************/
 
 #include <boost/optional/optional_io.hpp>
+#include <algorithm>
+#include <map>
+#include <set>
 #include <utility>
+#include <vector>
 
 #include "model_instance.hpp"
 
@@ -38,6 +42,7 @@
 #include <ir/statement.hpp>
 #include <util/error.hpp>
 #include <util/util.hpp>
+#include <util/visitors/component_references.hpp>
 #include <util/visitors/partial_eval_exp.hpp>
 
 namespace MicroModelica {
@@ -377,11 +382,47 @@ void ModelInstance::initialCode()
   ModelConfig::instance().setInitialCode(true);
   VarSymbolTable symbols = _model.symbols();
   VarSymbolTable::iterator var_it;
+  // Variable initializations (parameter bindings, start values) may refer to
+  // other variables, so emit them in dependency order. The symbol table order
+  // (alphabetical) is kept among independent variables, and any remaining
+  // cyclic definitions are emitted in that same order.
+  std::vector<Variable> pending;
+  std::map<std::string, std::set<std::string>> deps;
+  std::set<std::string> initialized;
   for (Variable var = symbols.begin(var_it); !symbols.end(var_it); var = symbols.next(var_it)) {
-    if (var.isConstant()) {
+    if (var.isConstant() || var.initialization().empty()) {
       continue;
     }
-    _writer->write(var.initialization(), WRITER::Init_Code);
+    pending.push_back(var);
+    initialized.insert(var.name());
+  }
+  for (Variable &var : pending) {
+    ComponentReferences component_refs;
+    std::set<std::string> refs = component_refs.collect(var.exp());
+    refs.erase(var.name());
+    for (const std::string &ref : refs) {
+      if (initialized.count(ref)) {
+        deps[var.name()].insert(ref);
+      }
+    }
+  }
+  std::set<std::string> emitted;
+  while (!pending.empty()) {
+    auto ready = std::find_if(pending.begin(), pending.end(), [&](Variable &var) {
+      for (const std::string &dep : deps[var.name()]) {
+        if (!emitted.count(dep)) {
+          return false;
+        }
+      }
+      return true;
+    });
+    if (ready == pending.end()) {
+      // Cyclic definitions: keep the original order.
+      ready = pending.begin();
+    }
+    _writer->write(ready->initialization(), WRITER::Init_Code);
+    emitted.insert(ready->name());
+    pending.erase(ready);
   }
   for (Statement stm = stms.begin(it); !stms.end(it); stm = stms.next(it)) {
     _writer->write(stm, WRITER::Init_Code);
@@ -585,7 +626,10 @@ void QSSModelInstance::initTime()
   stringstream buffer;
   buffer << "simulator->time = QSS_Time(" << _model.stateNbr() << "," << _model.eventNbr() << "," << _model.inputNbr() << ","
          << _model.annotations().initialTime() << "," << _model.annotations().scheduler() << ", NULL);" << endl;
-  _writer->write(buffer, WRITER::Init_Data);
+  // Allocated in the prologue (before the initial algorithm) so external
+  // functions called from it (e.g. retQSS set up) can query the simulator
+  // time and the state polynomials.
+  _writer->write(buffer, WRITER::Prologue);
 }
 
 void QSSModelInstance::initializeDataStructures()
