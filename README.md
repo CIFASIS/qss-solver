@@ -188,6 +188,12 @@ the following dependencies must be installed (**Ubuntu 24.04**):
 * qtbase5-dev-tools
 * rapidjson-dev
 
+On **Ubuntu 26.04**, ATLAS and the versioned Boost package are no longer available. Use the same list with these
+replacements:
+
+* `libatlas-base-dev` -> `libblas-dev` and `liblapack-dev`
+* `libboost1.83-dev` -> `libboost-dev`
+
 Additionally, `flex-old` must be installed:
 `sudo apt install ${QSS_SOLVER_ROOT}/src/mmoc/3rd-party/flex/flex-old.deb`
 
@@ -223,8 +229,8 @@ through WSLg, which is included in Windows 11, so no X server is needed.
 ### Installation
 
 1. Check your Ubuntu version with `lsb_release -d` and download the matching package:
+   * Ubuntu 26.04: `qss-solver-X.Y.Z-u26.deb`
    * Ubuntu 24.04: `qss-solver-X.Y.Z.deb`
-   * Ubuntu 22.04: `qss-solver-X.Y.Z-u22.deb`
 2. Copy the package into your Linux home folder and install it with `apt`, which also installs the
    required dependencies (`dpkg -i` does not):
 

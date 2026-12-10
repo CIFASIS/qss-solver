@@ -15,6 +15,12 @@ endif()
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+# Pin the C dialect to gnu17 (GCC 13 default on Ubuntu 24.04). GCC 15 on Ubuntu 26.04
+# defaults to C23, where 'bool' is a keyword and breaks 'typedef char bool' in utils.h.
+set(CMAKE_C_STANDARD 17)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+set(CMAKE_C_EXTENSIONS ON)
+
 enable_language(Fortran)
 
 # Set build mode flags

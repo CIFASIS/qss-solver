@@ -21,7 +21,7 @@
 set -euo pipefail
 
 # Check required commands
-for cmd in git make dpkg fakeroot; do
+for cmd in git cmake make dpkg fakeroot; do
   if ! command -v "$cmd" &> /dev/null; then
     echo "Error: Required command '$cmd' not found. Please install it." >&2
     exit 1
@@ -46,15 +46,31 @@ function setup_environment() {
 
   VER=$(cat "$DEPLOY_DIR/version")
 
-  SYSTEM_VERSION=$(lsb_release -d)
-  CONTROL_FILE="control.amd64"
-  SBML_LIB="libsbml.so.5.20.2"
+  # Detect the Ubuntu release. Each supported release has its own control file
+  # (dependency names differ, e.g. ATLAS is not packaged in 26.04) and package suffix.
+  SYSTEM_VERSION=$(. /etc/os-release && echo "${VERSION_ID:-unknown}")
   PACKAGE_NAME="qss-solver-$VER"
 
-  if [[ "$SYSTEM_VERSION" == *"22.04"* ]]; then
-    CONTROL_FILE="control.amd64.u22"
-    SBML_LIB="libsbml.so.5.19.0"
-    PACKAGE_NAME="${PACKAGE_NAME}-u22"
+  case "$SYSTEM_VERSION" in
+    24.04)
+      CONTROL_FILE="control.amd64"
+      ;;
+    26.04)
+      CONTROL_FILE="control.amd64.u26"
+      PACKAGE_NAME="${PACKAGE_NAME}-u26"
+      ;;
+    *)
+      echo "Error: Unsupported Ubuntu release '$SYSTEM_VERSION' (supported: 22.04, 24.04, 26.04)." >&2
+      exit 1
+      ;;
+  esac
+  echo "Detected Ubuntu $SYSTEM_VERSION, using $CONTROL_FILE"
+
+  # Bundle whatever libsbml version the distro ships (5.19.x on 22.04, 5.20.x on 24.04/26.04).
+  SBML_LIB=$(basename "$(readlink -f /usr/lib/x86_64-linux-gnu/libsbml.so.5)")
+  if [[ ! -f "/usr/lib/x86_64-linux-gnu/$SBML_LIB" ]]; then
+    echo "Error: libsbml.so.5 not found. Please install libsbml5-dev." >&2
+    exit 1
   fi
 
   BRANCH=$(git rev-parse --abbrev-ref HEAD)
@@ -88,7 +104,7 @@ function prepare_package() {
   rm -rf "$TMP_DEB_DIR" "$TMP_DIR"
   mkdir -p "$TMP_DEB_DIR" "$TMP_DIR"
 
-  CHECKOUT_PATH="${MMOC_PATH}${TMP_DIR:1}/"
+  CHECKOUT_PATH="$(pwd)${TMP_DIR:1}/"
   mkdir -p "$CHECKOUT_PATH"
   git checkout-index -a -f --prefix="$CHECKOUT_PATH"
 

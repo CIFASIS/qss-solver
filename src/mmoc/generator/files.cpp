@@ -115,9 +115,9 @@ void Files::makefile()
   }
   _writer->print(buffer);
   if (_flags.debug()) {
-    _writer->print("CFLAGS    := -Wall -g -msse2 -mfpmath=sse $(LDFLAGS) $(LIBS)");
+    _writer->print("CFLAGS    := -std=gnu17 -Wall -g -msse2 -mfpmath=sse $(LDFLAGS) $(LIBS)");
   } else {
-    _writer->print("CFLAGS    := -Wall -msse2 -mfpmath=sse -O2 $(LDFLAGS) $(LIBS)");
+    _writer->print("CFLAGS    := -std=gnu17 -Wall -msse2 -mfpmath=sse -O2 $(LDFLAGS) $(LIBS)");
   }
   tmp = _model.linkLibraries();
   for (string i = tmp.begin(it); !tmp.end(it); i = tmp.next(it)) {
@@ -164,9 +164,16 @@ void Files::makefile()
     buffer << " $(OBJ)";
   }
   buffer << " $(TARGET_SRC) $(CFLAGS) -o $@ -lm -lgsl -lconfig -lgfortran";
-  buffer << " -lpthread -lmetis -lscotch -lscotcherr -lpatoh -lrt -lsundials_cvode -lsundials_ida -lsundials_nvecserial -llapack -latlas "
-            "-lf77blas -lklu";
-  buffer << " -lgslcblas" << includes.str();
+  buffer << " -lpthread -lmetis -lscotch -lscotcherr -lpatoh -lrt -lsundials_cvode -lsundials_ida -lsundials_nvecserial -llapack -lblas "
+            "-lklu";
+  buffer << " -lgslcblas";
+  if (!includes.str().empty()) {
+    // Libraries requested by the model (Library annotations) may depend on the
+    // solver libraries and vice versa (e.g. retQSS queries the simulator
+    // state), and SymbolTable doesn't preserve the declared order, so resolve
+    // them together in a linker group.
+    buffer << " -Wl,--start-group" << includes.str() << " $(LIBS) -Wl,--end-group";
+  }
   if (_model.annotations().parallel()) {
     buffer << " -DQSS_PARALLEL";
   }
