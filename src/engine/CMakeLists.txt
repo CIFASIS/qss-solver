@@ -54,6 +54,14 @@ add_subdirectory(tests)
 target_link_libraries(qss PRIVATE qss-seq qss-parallel)
 set_target_properties(qss PROPERTIES DEBUG_POSTFIX "d")
 
+# Optional retQSS library (geometry/particle tracking API for uModelica models).
+# AUTO: build it only if the system CGAL (header-only, >= 5.0), GMP and MPFR are found.
+set(QSS_ENABLE_RETQSS AUTO CACHE STRING "Build the retQSS library (AUTO, ON, OFF)")
+set_property(CACHE QSS_ENABLE_RETQSS PROPERTY STRINGS AUTO ON OFF)
+if(NOT QSS_ENABLE_RETQSS STREQUAL "OFF")
+  add_subdirectory(retqss)
+endif()
+
 # Add custom target for documentation
 add_custom_target(engine-doc
   COMMENT "Generating QSS Solver Engine documentation."
