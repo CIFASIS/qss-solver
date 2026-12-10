@@ -178,6 +178,7 @@ void QSS_initializeDataStructs(QSS_simulator simulator)
 	int* discretes = (int*) malloc(1*sizeof(int));
 	int* events = (int*) malloc(10000*sizeof(int));
 	int* outputs = (int*) malloc(10*sizeof(int));
+	simulator->time = QSS_Time(11,10000,0,0,ST_Binary, NULL);
 	int _d1;
 	int i;
 	_init_I(0) = 0;
@@ -255,7 +256,6 @@ void QSS_initializeDataStructs(QSS_simulator simulator)
 		modelData->event[_idx_event_1(i)].direction = 1;
 		modelData->event[_idx_event_1(i)].relation = 2;
 	}
-	simulator->time = QSS_Time(11,10000,0,0,ST_Binary, NULL);
 		double period[1];
 		period[0] = 0.1;
 		simulator->output = SD_Output("virus_replication",10,1,11,period,1,0,CI_Sampled,SD_Memory,MOD_output);

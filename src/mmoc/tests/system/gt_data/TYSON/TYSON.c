@@ -241,6 +241,7 @@ void QSS_initializeDataStructs(QSS_simulator simulator)
 	int* algebraics = (int*) malloc(4*sizeof(int));
 	int* states = (int*) malloc(6*sizeof(int));
 	int* outputs = (int*) malloc(6*sizeof(int));
+	simulator->time = QSS_Time(6,0,0,0,ST_Binary, NULL);
 	_init_C2(0) = 0.000000e+00;
 	_init_CP(0) = 7.500000e-01;
 	_init_M(0) = 0.000000e+00;
@@ -336,7 +337,6 @@ void QSS_initializeDataStructs(QSS_simulator simulator)
 	modelData->DS[_idx_pM(0)][states[_idx_pM(0)]++] = _idx_pM(0);
 	modelData->DS[_idx_M(0)][states[_idx_M(0)]++] = _idx_pM(0);
 	modelData->DS[_idx_yP(0)][states[_idx_yP(0)]++] = _idx_yP(0);
-	simulator->time = QSS_Time(6,0,0,0,ST_Binary, NULL);
 	simulator->output = SD_Output("TYSON",6,0,6,NULL,0,0,CI_Step,SD_Memory,MOD_output);
 	SD_output modelOutput = simulator->output;
 	modelOutput->nOS[_idx_out_exp_1]++;

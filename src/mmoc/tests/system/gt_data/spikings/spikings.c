@@ -181,6 +181,7 @@ void QSS_initializeDataStructs(QSS_simulator simulator)
 	int* states = (int*) malloc(2000*sizeof(int));
 	int* events = (int*) malloc(1000*sizeof(int));
 	int* outputs = (int*) malloc(2*sizeof(int));
+	simulator->time = QSS_Time(2000,1000,0,0,ST_Binary, NULL);
 	int _d1;
 	int i;
 	_a = 2.000000e-02;
@@ -289,7 +290,6 @@ void QSS_initializeDataStructs(QSS_simulator simulator)
 		modelData->event[_idx_event_1(i)].direction = 1;
 		modelData->event[_idx_event_1(i)].relation = 2;
 	}
-	simulator->time = QSS_Time(2000,1000,0,0,ST_Binary, NULL);
 	simulator->output = SD_Output("spikings",2,0,2000,NULL,0,0,CI_Step,SD_Memory,MOD_output);
 	SD_output modelOutput = simulator->output;
 	modelOutput->nOS[_idx_out_exp_1]++;

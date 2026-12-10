@@ -846,6 +846,7 @@ void QSS_initializeDataStructs(QSS_simulator simulator)
 	int* discretes = (int*) malloc(16*sizeof(int));
 	int* events = (int*) malloc(12*sizeof(int));
 	int* outputs = (int*) malloc(4*sizeof(int));
+	simulator->time = QSS_Time(41,12,0,0,ST_Binary, NULL);
 	int _d1;
 	int i;
 	for(_d1 = 1; _d1<=4; _d1+=1) {
@@ -1478,7 +1479,6 @@ void QSS_initializeDataStructs(QSS_simulator simulator)
 		modelData->event[_idx_event_3(i)].direction = 1;
 		modelData->event[_idx_event_3(i)].relation = 2;
 	}
-	simulator->time = QSS_Time(41,12,0,0,ST_Binary, NULL);
 		double period[1];
 		period[0] = 0.01;
 		simulator->output = SD_Output("VIRplanoS",4,16,41,period,1,0,CI_Sampled,SD_Memory,MOD_output);

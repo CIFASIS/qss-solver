@@ -121,6 +121,7 @@ void QSS_initializeDataStructs(QSS_simulator simulator)
 	MODEL_DATA_ACCESS(modelData)
 	int* states = (int*) malloc(2*sizeof(int));
 	int* outputs = (int*) malloc(2*sizeof(int));
+	simulator->time = QSS_Time(2,0,0,0,ST_Binary, NULL);
 	int _d1;
 	_init_x(1,0) = 5.000000e-01;
 	_init_x(2,0) = 5.000000e-01;
@@ -143,7 +144,6 @@ void QSS_initializeDataStructs(QSS_simulator simulator)
 	modelData->DS[_idx_x(2,0)][states[_idx_x(2,0)]++] = _idx_x(1,0);
 	modelData->DS[_idx_x(1,0)][states[_idx_x(1,0)]++] = _idx_x(2,0);
 	modelData->DS[_idx_x(2,0)][states[_idx_x(2,0)]++] = _idx_x(2,0);
-	simulator->time = QSS_Time(2,0,0,0,ST_Binary, NULL);
 	simulator->output = SD_Output("lotka_volterra",2,0,2,NULL,0,0,CI_Step,SD_Memory,MOD_output);
 	SD_output modelOutput = simulator->output;
 	for(_d1 = 1; _d1<=2; _d1+=1) {

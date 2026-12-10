@@ -244,6 +244,7 @@ void QSS_initializeDataStructs(QSS_simulator simulator)
 	int* algebraics = (int*) malloc(10*sizeof(int));
 	int* states = (int*) malloc(11*sizeof(int));
 	int* outputs = (int*) malloc(11*sizeof(int));
+	simulator->time = QSS_Time(11,0,0,0,ST_Binary, NULL);
 	int _d1;
 	_C = 1;
 	_L = 1;
@@ -307,7 +308,6 @@ void QSS_initializeDataStructs(QSS_simulator simulator)
 	for(_d1 = 2; _d1<=9; _d1+=1) {
 		modelData->DS[_idx_x1(_d1,0)][states[_idx_x1(_d1,0)]++] = _idx_x1(_d1-1,0);
 	}
-	simulator->time = QSS_Time(11,0,0,0,ST_Binary, NULL);
 	simulator->output = SD_Output("rltest_LI",11,0,11,NULL,0,0,CI_Step,SD_Memory,MOD_output);
 	SD_output modelOutput = simulator->output;
 	modelOutput->nOS[_idx_out_exp_2]++;
