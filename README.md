@@ -215,6 +215,44 @@ The simplest way to compile this package is:
 
 * Type `make help` to check the available targets and compile options.
 
+## retQSS (optional)
+
+retQSS is a geometry and particle tracking library for μ-Modelica models. It is built together with the engine
+(`make engine`) and the user libraries (`make usr`). It requires the following additional dependencies:
+
+* libcgal-dev (CGAL 5.0 or later, used header-only)
+* libgmp-dev
+* libmpfr-dev
+
+The build is controlled by the CMake cache option `QSS_ENABLE_RETQSS`:
+
+* `AUTO` (default): retQSS is built only if CGAL, GMP and MPFR are found. Otherwise CMake prints a warning and
+  the rest of the solver is built without it.
+* `ON`: retQSS is required. CMake stops with an error if a dependency is missing.
+* `OFF`: retQSS is not built.
+
+The top-level build (`src/build`) does not pass this option to the sub-builds, so set it in the engine and
+user library build directories. These directories are created by the first `make`. From the `src` folder:
+
+```bash
+cmake -DQSS_ENABLE_RETQSS=ON engine/build/debug
+cmake -DQSS_ENABLE_RETQSS=ON engine/build/release
+cmake -DQSS_ENABLE_RETQSS=ON usr/build
+cd build && make && make install
+```
+
+To print the retQSS debug traces, also set `-DQSS_RETQSS_DEBUG=ON` in the engine build directories.
+
+When retQSS is built, `make install` installs:
+
+* `libretqss.a` (`libretqssd.a` for the debug build), the retQSS library.
+* `libretqss-pic.a`, `libretqss-md.a`, `libretqss-boids.a`, `libretqss-covid19.a` and `libretqss-indinf.a`, the
+  domain helper libraries.
+
+The matching μ-Modelica packages are in the `packages` folder: `retQSS.mo`, `retQSS_PIC.mo`, `retQSS_md.mo`,
+`retQSS_boids.mo`, `retQSS_covid19.mo` and `retQSS_indinf.mo`. retQSS models can only be simulated with the
+sequential QSS integrator.
+
 ## Running on Windows (WSL)
 
 QSS Solver runs on Windows 11 inside Ubuntu under the Windows Subsystem for Linux (WSL). The GUI is displayed
