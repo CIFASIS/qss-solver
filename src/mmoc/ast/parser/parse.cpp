@@ -23,6 +23,7 @@
 #include <fstream>
 #include <iostream>
 #include <list>
+#include <sstream>
 #include <string>
 
 #include <ast/class.hpp>
@@ -58,20 +59,32 @@ AST_StoredDefinition parseFile(string filename, int *r)
   return nullptr;
 }
 
+namespace {
+
+/// Parse Modelica source held in memory. The parsers for expressions,
+/// equations, statements and variable definitions wrap their input in a
+/// model and parse it from a string stream; using a fixed temporary file
+/// instead breaks concurrent mmoc processes.
+AST_Class parseClassText(const string &text, int *r)
+{
+  istringstream in(text);
+  MCC_Parser parser(false);
+  if (parser.parseFile(&in) == 0) {
+    *r = 0;
+    return parser.root()->models()->front();
+  }
+  *r = -1;
+  return nullptr;
+}
+
+}  // namespace
+
 AST_Expression parseExpression(string exp, int *r)
 {
-  fstream in;
-  string tmpFile;
-#ifndef _WIN32
-  tmpFile = "/tmp/t";
-#else
-  tmpFile = "t";
-#endif
-  in.open(tmpFile.c_str(), fstream::out);
-  in << "model A equation x = " << exp << "; end A;";
-  in.close();
+  stringstream text;
+  text << "model A equation x = " << exp << "; end A;";
   int ret;
-  AST_Class c = parseClass(tmpFile.c_str(), &ret);
+  AST_Class c = parseClassText(text.str(), &ret);
   if (ret == 0) {
     *r = 0;
     return c->composition()->compositionList()->front()->getEquationsAlgs()->getEquations()->front()->getAsEquality()->right();
@@ -82,18 +95,10 @@ AST_Expression parseExpression(string exp, int *r)
 
 AST_Equation parseEquation(string exp, int *r)
 {
-  fstream in;
-  string tmpFile;
-#ifndef _WIN32
-  tmpFile = "/tmp/t";
-#else
-  tmpFile = "t";
-#endif
-  in.open(tmpFile.c_str(), fstream::out);
-  in << "model A equation " << exp << "; end A;";
-  in.close();
+  stringstream text;
+  text << "model A equation " << exp << "; end A;";
   int ret;
-  AST_Class c = parseClass(tmpFile.c_str(), &ret);
+  AST_Class c = parseClassText(text.str(), &ret);
   if (ret == 0) {
     *r = 0;
     return c->composition()->compositionList()->front()->getEquationsAlgs()->getEquations()->front();
@@ -104,18 +109,10 @@ AST_Equation parseEquation(string exp, int *r)
 
 AST_Statement parseStatement(string exp, int *r)
 {
-  fstream in;
-  string tmpFile;
-#ifndef _WIN32
-  tmpFile = "/tmp/t";
-#else
-  tmpFile = "t";
-#endif
-  in.open(tmpFile.c_str(), fstream::out);
-  in << "model A initial algorithm " << exp << "; end A;";
-  in.close();
+  stringstream text;
+  text << "model A initial algorithm " << exp << "; end A;";
   int ret;
-  AST_Class c = parseClass(tmpFile.c_str(), &ret);
+  AST_Class c = parseClassText(text.str(), &ret);
   if (ret == 0) {
     *r = 0;
     return c->composition()->compositionList()->front()->getEquationsAlgs()->getAlgorithms()->front();
@@ -126,18 +123,10 @@ AST_Statement parseStatement(string exp, int *r)
 
 AST_ElementList parseVariables(string variable_definition, int *r)
 {
-  fstream in;
-  string tmpFile;
-#ifndef _WIN32
-  tmpFile = "/tmp/t";
-#else
-  tmpFile = "t";
-#endif
-  in.open(tmpFile.c_str(), fstream::out);
-  in << "model A " << variable_definition << " end A;";
-  in.close();
+  stringstream text;
+  text << "model A " << variable_definition << " end A;";
   int ret;
-  AST_Class c = parseClass(tmpFile.c_str(), &ret);
+  AST_Class c = parseClassText(text.str(), &ret);
   if (ret == 0) {
     *r = 0;
     return c->composition()->elementList();
