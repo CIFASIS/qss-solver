@@ -1,4 +1,4 @@
-## QSS Solver 6.2.3
+## QSS Solver 6.3.0
 The QSS Solver is a modeling and simulation environment for 
 continuous and hybrid systems and it's optimized for large scale model simulation.
 The solver is implemented as a set of modules coded in plain C language, 
@@ -333,6 +333,25 @@ work as on Linux, and compiling is much slower.
 
 ## Changelog
 
+## [6.3.0] - 14-12-2026
+
+### Added
+- **retQSS integration**: geometry and particle tracking library for μ-Modelica models, built together with the engine and the user libraries. Controlled by the new `QSS_ENABLE_RETQSS` CMake option (`AUTO` by default: built only if CGAL, GMP and MPFR are found; `ON`; `OFF`).
+- **New retQSS μ-Modelica packages** `retQSS`, `retQSS_PIC`, `retQSS_md`, `retQSS_boids`, `retQSS_covid19` and `retQSS_indinf`, with their domain helper libraries.
+- **Ubuntu 26.04 support**: the solver builds on Ubuntu 26.04 and a new `qss-solver-X.Y.Z-u26.deb` package is provided. `build.sh` detects the Ubuntu release and selects the matching package configuration.
+
+### Fixed
+- **Event handlers** compute the next time of all the reinitialized state variables before updating the derivatives.
+- **Code generation** for external function scalar argument modifiers.
+- **Code generation** for literal string arguments in expressions.
+- **Code generation** for the order of initial variable dependencies.
+- **Concurrent compilations** no longer overwrite each other's temporary files.
+- **Output index** in the batch simulation log.
+- **Compilation** with GCC 15 and CMake 4.
+
+### Changed
+- Generated model makefiles link against `BLAS` and `LAPACK` instead of `ATLAS`, which is no longer available in Ubuntu 26.04.
+
 ## [6.2.3] - 20-11-2026
 
 ### Added
@@ -350,11 +369,6 @@ work as on Linux, and compiling is much slower.
 ### Fixed
 - **Solve loop variable assignment** segfault is fixed.
 - **Code Scanning alerts** from GitHub fixed.
-
-## [6.2.1] - 03-08-2026
-
-### Changed
-- **Differential-mode single-phase PWM inverters**  closed loop models.
 
 ## Licensing
 
