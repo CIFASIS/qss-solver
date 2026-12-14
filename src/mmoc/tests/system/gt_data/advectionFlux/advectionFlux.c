@@ -181,6 +181,7 @@ void QSS_initializeDataStructs(QSS_simulator simulator)
 	int* algebraics = (int*) malloc(101*sizeof(int));
 	int* states = (int*) malloc(100*sizeof(int));
 	int* outputs = (int*) malloc(1*sizeof(int));
+	simulator->time = QSS_Time(100,0,0,0,ST_Binary, NULL);
 	int _d1;
 	int i;
 	_L = 1.000000e+00;
@@ -226,7 +227,6 @@ void QSS_initializeDataStructs(QSS_simulator simulator)
 	for(_d1 = 2; _d1<=100; _d1+=1) {
 		modelData->DS[_idx_u(_d1,0)][states[_idx_u(_d1,0)]++] = _idx_u(_d1-1,0);
 	}
-	simulator->time = QSS_Time(100,0,0,0,ST_Binary, NULL);
 	simulator->output = SD_Output("advectionFlux",1,0,100,NULL,0,0,CI_Step,SD_Memory,MOD_output);
 	SD_output modelOutput = simulator->output;
 	modelOutput->nOS[_idx_out_exp_1]++;

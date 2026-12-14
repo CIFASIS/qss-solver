@@ -21,7 +21,7 @@
 
 #include <common/simulator.h>
 
-typedef void (*dae_system)(const double *t, const double *x, const double *dx, const double *CJ, double *res, int iRes, const double *rPar,
+typedef void (*dae_system)(const double *t, const double *x, const double *dx, const double *CJ, double *res, int *iRes, const double *rPar,
                            const int *iPar);
 
 typedef void (*zero_crossing)(const int *n, const double *t, const double *x, const double *dx, const int *nrt, double *res,

@@ -133,6 +133,7 @@ void QSS_initializeDataStructs(QSS_simulator simulator)
 	MODEL_DATA_ACCESS(modelData)
 	int* states = (int*) malloc(20000*sizeof(int));
 	int* outputs = (int*) malloc(1*sizeof(int));
+	simulator->time = QSS_Time(20000,0,0,0,ST_Binary, NULL);
 	int _d1;
 	int i;
 	_alpha = 5.000000e-01;
@@ -171,7 +172,6 @@ void QSS_initializeDataStructs(QSS_simulator simulator)
 	for(_d1 = 2; _d1<=20000; _d1+=1) {
 		modelData->DS[_idx_u(_d1,0)][states[_idx_u(_d1,0)]++] = _idx_u(_d1-1,0);
 	}
-	simulator->time = QSS_Time(20000,0,0,0,ST_Binary, NULL);
 	simulator->output = SD_Output("advection",1,0,20000,NULL,0,0,CI_Step,SD_Memory,MOD_output);
 	SD_output modelOutput = simulator->output;
 	modelOutput->nOS[_idx_out_exp_1]++;

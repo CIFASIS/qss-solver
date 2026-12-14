@@ -478,6 +478,7 @@ void QSS_initializeDataStructs(QSS_simulator simulator)
 	MODEL_DATA_ACCESS(modelData)
 	int* states = (int*) malloc(16*sizeof(int));
 	int* outputs = (int*) malloc(5*sizeof(int));
+	simulator->time = QSS_Time(16,0,0,0,ST_Binary, NULL);
 	int _d1;
 	int _d2;
 	_ax = 1;
@@ -830,7 +831,6 @@ void QSS_initializeDataStructs(QSS_simulator simulator)
 	for(_d1 = 2; _d1<=3; _d1+=1) {
 		modelData->DS[_idx_u(_d1,4,0)][states[_idx_u(_d1,4,0)]++] = _idx_u(_d1-1,4,0);
 	}
-	simulator->time = QSS_Time(16,0,0,0,ST_Binary, NULL);
 		double period[1];
 		period[0] = 0.01;
 		simulator->output = SD_Output("adr2D_boundaries",5,0,16,period,1,0,CI_Sampled,SD_Memory,MOD_output);

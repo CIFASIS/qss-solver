@@ -245,6 +245,7 @@ void QSS_initializeDataStructs(QSS_simulator simulator)
 	MODEL_DATA_ACCESS(modelData)
 	int* states = (int*) malloc(1000*sizeof(int));
 	int* outputs = (int*) malloc(1*sizeof(int));
+	simulator->time = QSS_Time(1000,0,0,0,ST_Binary, NULL);
 	int row, eq_var, c_row;
 	int x_ind;
 	int _d1;
@@ -403,7 +404,6 @@ void QSS_initializeDataStructs(QSS_simulator simulator)
 			}
 	}
 	SD_setupJacMatrices(modelData->jac_matrices);
-	simulator->time = QSS_Time(1000,0,0,0,ST_Binary, NULL);
 		double period[1];
 		period[0] = 0.002;
 		simulator->output = SD_Output("adr",1,0,1000,period,1,0,CI_Sampled,SD_Memory,MOD_output);

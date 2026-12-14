@@ -19,6 +19,7 @@
 
 #include "qss/qss_commands.h"
 
+#include <stdio.h>
 #include <stdlib.h>
 
 #include <common/data.h>
@@ -61,5 +62,65 @@ void QSS_CMD_free()
 {
   if (_simulator != NULL) {
     free(_simulator);
+    _simulator = NULL;
+  }
+}
+
+#define QSS_CMD_MAX_FINISH_CALLBACKS 16
+
+static QSS_simulator _root_simulator = NULL;
+static void (*_finish_callbacks[QSS_CMD_MAX_FINISH_CALLBACKS])(void);
+static int _finish_callbacks_nbr = 0;
+static QSS_CMD_eventHandlerCallback _before_event_handler = NULL;
+static QSS_CMD_eventHandlerCallback _after_event_handler = NULL;
+
+void QSS_CMD_setRoot(QSS_simulator simulator) { _root_simulator = simulator; }
+
+QSS_simulator QSS_CMD_root(void) { return _root_simulator; }
+
+void QSS_CMD_onFinish(void (*callback)(void))
+{
+  int i;
+  for (i = 0; i < _finish_callbacks_nbr; i++) {
+    if (_finish_callbacks[i] == callback) {
+      return;
+    }
+  }
+  if (_finish_callbacks_nbr == QSS_CMD_MAX_FINISH_CALLBACKS) {
+    fprintf(stderr, "QSS_CMD_onFinish: too many finish callbacks registered.\n");
+    abort();
+  }
+  _finish_callbacks[_finish_callbacks_nbr++] = callback;
+}
+
+void QSS_CMD_finish(void)
+{
+  int i;
+  for (i = _finish_callbacks_nbr - 1; i >= 0; i--) {
+    _finish_callbacks[i]();
+  }
+  _finish_callbacks_nbr = 0;
+  _before_event_handler = NULL;
+  _after_event_handler = NULL;
+  _root_simulator = NULL;
+}
+
+void QSS_CMD_onEventHandler(QSS_CMD_eventHandlerCallback before, QSS_CMD_eventHandlerCallback after)
+{
+  _before_event_handler = before;
+  _after_event_handler = after;
+}
+
+void QSS_CMD_beforeEventHandler(int event)
+{
+  if (_before_event_handler != NULL) {
+    _before_event_handler(event);
+  }
+}
+
+void QSS_CMD_afterEventHandler(int event)
+{
+  if (_after_event_handler != NULL) {
+    _after_event_handler(event);
   }
 }

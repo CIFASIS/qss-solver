@@ -192,6 +192,7 @@ void QSS_initializeDataStructs(QSS_simulator simulator)
 	int* discretes = (int*) malloc(500*sizeof(int));
 	int* events = (int*) malloc(300*sizeof(int));
 	int* outputs = (int*) malloc(10*sizeof(int));
+	simulator->time = QSS_Time(100,300,0,0,ST_Binary, NULL);
 	int _d1;
 	int _d2;
 	int i;
@@ -399,7 +400,6 @@ void QSS_initializeDataStructs(QSS_simulator simulator)
 		modelData->event[_idx_event_3(i)].direction = 1;
 		modelData->event[_idx_event_3(i)].relation = 2;
 	}
-	simulator->time = QSS_Time(100,300,0,0,ST_Binary, NULL);
 	simulator->output = SD_Output("NeuralNetwork1",10,500,100,NULL,0,0,CI_Step,SD_Memory,MOD_output);
 	SD_output modelOutput = simulator->output;
 	for(_d1 = 1; _d1<=10; _d1+=1) {

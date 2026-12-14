@@ -20,6 +20,7 @@
 
 #include <gtest/gtest.h>
 
+#include <cstdio>
 #include <cstdlib>
 #include <fstream>
 
@@ -30,7 +31,7 @@ class IModelTests : public testing::TestWithParam<const char*> {
   public:
   bool checkGeneratedFunctions(const std::string model)
   {
-    if (model == "par_airconds_cont") {
+    if (model == "par_airconds_cont" || model == "external_scalar_output_arg" || model == "external_string_arg") {
       return true;
     }
     return false;
@@ -87,7 +88,10 @@ const char* models[] = {"adr",
                         "burgers",
                         "cuk",
                         "cuk2",
+                        "external_scalar_output_arg",
+                        "external_string_arg",
                         "init_code_time",
+                        "init_dependency_order",
                         "interleaved",
                         "inverters",
                         "lc_line",
@@ -115,5 +119,24 @@ const char* models[] = {"adr",
                         "virus_replication"};
 
 INSTANTIATE_TEST_SUITE_P(Models, IModelTests, testing::ValuesIn(models));
+
+/// Regression test: concurrent mmoc runs used to share fixed temporary files
+/// (/tmp/t for the parsed expressions and /tmp/temp<i> for the generated code
+/// sections) and overwrite each other's data, generating wrong code or
+/// crashing. Compile the same model several times at once and check every
+/// result against the ground truth.
+TEST(IConcurrentTests, ConcurrentCompilation)
+{
+  const std::string NAME = "airconds";
+  const std::string TEST_DIR = "../..";
+  const std::string TEST_CMD = TEST_DIR + "/system/test_concurrent.sh " + NAME + " 16";
+  const std::string RESULT_FILE = TEST_DIR + "/system/test_data/concurrent_" + NAME + ".passed";
+
+  std::remove(RESULT_FILE.c_str());
+  std::system(TEST_CMD.c_str());
+
+  std::ifstream result(RESULT_FILE.c_str());
+  EXPECT_TRUE(result.good());
+}
 
 /// @}

@@ -27,6 +27,13 @@ file(MAKE_DIRECTORY
       ${DOC_DIR}
 )
 
+# Optional retQSS library, forwarded to the engine and user library builds.
+set(QSS_ENABLE_RETQSS AUTO CACHE STRING "Build the retQSS library (AUTO, ON, OFF)")
+set_property(CACHE QSS_ENABLE_RETQSS PROPERTY STRINGS AUTO ON OFF)
+option(QSS_RETQSS_DEBUG "Enable retQSS debug traces" OFF)
+set(RETQSS_OPTIONS -DQSS_ENABLE_RETQSS=${QSS_ENABLE_RETQSS})
+set(RETQSS_ENGINE_OPTIONS ${RETQSS_OPTIONS} -DQSS_RETQSS_DEBUG=${QSS_RETQSS_DEBUG})
+
 add_custom_target(
   mmoc
   ALL
@@ -40,11 +47,11 @@ add_custom_target(
   engine
   ALL
   COMMAND mkdir -p ${CMAKE_CURRENT_SOURCE_DIR}/engine/build/debug
-	COMMAND cd ${CMAKE_CURRENT_SOURCE_DIR}/engine/build/debug && cmake ../.. -DCMAKE_INSTALL_PREFIX=${CMAKE_INSTALL_PREFIX} -DQSS_SOLVER_ROOT=${QSS_SOLVER_ROOT}
+	COMMAND cd ${CMAKE_CURRENT_SOURCE_DIR}/engine/build/debug && cmake ../.. -DCMAKE_INSTALL_PREFIX=${CMAKE_INSTALL_PREFIX} -DQSS_SOLVER_ROOT=${QSS_SOLVER_ROOT} ${RETQSS_ENGINE_OPTIONS}
   COMMAND make -C ${CMAKE_CURRENT_SOURCE_DIR}/engine/build/debug
   COMMENT "Building QSS Solver Debug lib"
   COMMAND mkdir -p ${CMAKE_CURRENT_SOURCE_DIR}/engine/build/release
-  COMMAND cd ${CMAKE_CURRENT_SOURCE_DIR}/engine/build/release && cmake ../.. -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=${CMAKE_INSTALL_PREFIX} -DQSS_SOLVER_ROOT=${QSS_SOLVER_ROOT}
+  COMMAND cd ${CMAKE_CURRENT_SOURCE_DIR}/engine/build/release && cmake ../.. -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=${CMAKE_INSTALL_PREFIX} -DQSS_SOLVER_ROOT=${QSS_SOLVER_ROOT} ${RETQSS_ENGINE_OPTIONS}
   COMMAND make -C ${CMAKE_CURRENT_SOURCE_DIR}/engine/build/release
   COMMENT "Building QSS Solver Release lib"
 )
@@ -54,7 +61,7 @@ add_custom_target(
   ALL
   COMMENT "Building MicroModelica User Libraries."
   COMMAND mkdir -p ${CMAKE_CURRENT_SOURCE_DIR}/usr/build
-	COMMAND cd ${CMAKE_CURRENT_SOURCE_DIR}/usr/build && cmake .. -DCMAKE_INSTALL_PREFIX=${CMAKE_INSTALL_PREFIX} -DQSS_SOLVER_ROOT=${QSS_SOLVER_ROOT} -DCMAKE_BUILD_TYPE=${CMAKE_BUILD_TYPE}
+	COMMAND cd ${CMAKE_CURRENT_SOURCE_DIR}/usr/build && cmake .. -DCMAKE_INSTALL_PREFIX=${CMAKE_INSTALL_PREFIX} -DQSS_SOLVER_ROOT=${QSS_SOLVER_ROOT} -DCMAKE_BUILD_TYPE=${CMAKE_BUILD_TYPE} ${RETQSS_OPTIONS}
   COMMAND make -C ${CMAKE_CURRENT_SOURCE_DIR}/usr/build
 )
 
@@ -101,9 +108,9 @@ add_custom_target(reset-targets
     COMMAND cd ${CMAKE_CURRENT_SOURCE_DIR}/gui && ${CMAKE_COMMAND} -E rm -rf build
     COMMAND cd ${CMAKE_CURRENT_SOURCE_DIR}/usr && ${CMAKE_COMMAND} -E rm -rf build
     COMMAND cd ${PROJECT_LIB_DIR} && ${CMAKE_COMMAND} -E rm -rf *
-    COMMAND cd ${PROJECT_BIN_DIR} && ${CMAKE_COMMAND} -E rm mmoc
-    COMMAND cd ${PROJECT_BIN_DIR} && ${CMAKE_COMMAND} -E rm qss-solver
-    COMMAND cd ${PROJECT_BIN_DIR} && ${CMAKE_COMMAND} -E rm translate-sbml
+    COMMAND cd ${PROJECT_BIN_DIR} && ${CMAKE_COMMAND} -E rm -f mmoc
+    COMMAND cd ${PROJECT_BIN_DIR} && ${CMAKE_COMMAND} -E rm -f qss-solver
+    COMMAND cd ${PROJECT_BIN_DIR} && ${CMAKE_COMMAND} -E rm -f translate-sbml
 )
 
 

@@ -101,6 +101,7 @@ void QSS_initializeDataStructs(QSS_simulator simulator)
 	int* states = (int*) malloc(1000*sizeof(int));
 	int* discretes = (int*) malloc(1*sizeof(int));
 	int* events = (int*) malloc(1*sizeof(int));
+	simulator->time = QSS_Time(1000,1,1000,0,ST_Binary, NULL);
 	int _d1;
 	int i;
 	modelData->event[_idx_event_1].nLHSSt++;
@@ -109,7 +110,6 @@ void QSS_initializeDataStructs(QSS_simulator simulator)
 	modelData->event[_idx_event_1].LHSSt[events[_idx_event_1]++] = _idx_u(0,0);
 	modelData->event[_idx_event_1].direction = 1;
 	modelData->event[_idx_event_1].relation = 2;
-	simulator->time = QSS_Time(1000,1,1000,0,ST_Binary, NULL);
 	for(i = 1; i<=1000; i+=1) {
 		modelData->IT[_input_1(i)] = _idx_u(i,0);
 	}

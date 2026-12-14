@@ -68,8 +68,9 @@ const char* models[] = {"acousticsBase", "acousticsRiemann", "acousticsRiemDes",
                         "cuk2", "cukDASSL", "GOLDBETER", "interleaved", "inverters", "invertersDOPRI", "mliqss_adr", "mliqss_buck",
                         "mliqss_test", "mliqss_TYSON", "lc_line", "lotka_volterra", "lotka_volterraDASSL", "lotka_volterraDOPRI",
                         // "par_air_conds", Temp disabled for Ubuntu 24 until the partitioners are fixed.
-                        "rectifier", "rectifierDASSL", "rectifierLIQSS3", "rltest", "spikings", "testFor", "tearing_vars", "test_input",
-                        "TestRL1", "TestRL2", "TestRL3", "TYSON", "VIRplanoS", "virus_replication"};
+                        "rectifier", "rectifierDASSL", "rectifierLIQSS3", "reinit_coupled_states", "rltest", "sampled_output_batches",
+                        "spikings", "testFor", "tearing_vars", "test_input", "TestRL1", "TestRL2", "TestRL3", "TYSON", "VIRplanoS",
+                        "virus_replication"};
 
 INSTANTIATE_TEST_SUITE_P(Models, SModelTests, testing::ValuesIn(models));
 

@@ -189,6 +189,7 @@ class FileWriter : public Writer {
 
   private:
   std::ofstream _sections[SECTIONS];
+  std::string sectionFileName(int section) const;
   std::ofstream _file;
   std::string _indentStr;
   std::string _block;

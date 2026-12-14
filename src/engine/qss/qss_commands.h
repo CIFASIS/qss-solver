@@ -40,4 +40,55 @@ void QSS_CMD_free();
  */
 void QSS_CMD_alloc(QSS_simulator simulator);
 
+/*
+ * Simulator registry used by external libraries (e.g. retQSS) that need to
+ * query the solver state from model code (initial algorithm, events, etc.).
+ */
+
+/**
+ * Register the root simulator. Must be called before the model data
+ * structures are initialized, so that it is reachable from the initial
+ * algorithm.
+ */
+void QSS_CMD_setRoot(QSS_simulator simulator);
+
+/**
+ * @return The root simulator of the current simulation, or NULL if none.
+ */
+QSS_simulator QSS_CMD_root(void);
+
+/**
+ * Register a callback that is invoked once when the simulation finishes,
+ * before the simulator data structures are released.
+ */
+void QSS_CMD_onFinish(void (*callback)(void));
+
+/**
+ * Run (and clear) the registered finish callbacks and unregister the root
+ * simulator.
+ */
+void QSS_CMD_finish(void);
+
+/**
+ * Callback invoked by the integrator around the processing of an event
+ * handler. It receives the index of the event.
+ */
+typedef void (*QSS_CMD_eventHandlerCallback)(int event);
+
+/**
+ * Register the callbacks invoked right before the integrator starts
+ * processing an event handler (the state values are still the pre-event
+ * ones) and right after it finishes updating the states the handler
+ * reinitialized. Either can be NULL. A new registration replaces the
+ * previous one, and they are unregistered when the simulation finishes.
+ */
+void QSS_CMD_onEventHandler(QSS_CMD_eventHandlerCallback before, QSS_CMD_eventHandlerCallback after);
+
+/**
+ * Invoke the registered before (after) event handler callback, if any.
+ */
+void QSS_CMD_beforeEventHandler(int event);
+
+void QSS_CMD_afterEventHandler(int event);
+
 #endif /* QSS_COMMANDS_H_ */

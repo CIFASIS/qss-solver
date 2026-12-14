@@ -203,6 +203,7 @@ void QSS_initializeDataStructs(QSS_simulator simulator)
 	int* discretes = (int*) malloc(1000*sizeof(int));
 	int* events = (int*) malloc(1000*sizeof(int));
 	int* outputs = (int*) malloc(5*sizeof(int));
+	simulator->time = QSS_Time(1000,1000,0,0,ST_Binary, NULL);
 	int _d1;
 	int i;
 	for(_d1 = 1; _d1<=1000; _d1+=1) {
@@ -329,7 +330,6 @@ void QSS_initializeDataStructs(QSS_simulator simulator)
 		modelData->event[_idx_event_1(i)].direction = 0;
 		modelData->event[_idx_event_1(i)].relation = 2;
 	}
-	simulator->time = QSS_Time(1000,1000,0,0,ST_Binary, NULL);
 		double period[1];
 		period[0] = 0.01;
 		simulator->output = SD_Output("burgers",5,1000,1000,period,1,0,CI_Sampled,SD_Memory,MOD_output);

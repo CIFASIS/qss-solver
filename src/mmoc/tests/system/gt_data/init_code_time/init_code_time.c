@@ -85,6 +85,7 @@ void QSS_initializeDataStructs(QSS_simulator simulator)
 	QSS_data modelData = simulator->data;
 	MODEL_DATA_ACCESS(modelData)
 	int* states = (int*) malloc(1000*sizeof(int));
+	simulator->time = QSS_Time(1000,0,1000,0,ST_Binary, NULL);
 	int _d1;
 	int i;
 	int t = 0;
@@ -93,7 +94,6 @@ void QSS_initializeDataStructs(QSS_simulator simulator)
 	}
 	_init_u(1000,0) = _time;
 	QSS_allocDataMatrix(modelData);
-	simulator->time = QSS_Time(1000,0,1000,0,ST_Binary, NULL);
 	for(i = 1; i<=1000; i+=1) {
 		modelData->IT[_input_1(i)] = _idx_u(i,0);
 	}

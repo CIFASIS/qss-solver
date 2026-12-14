@@ -1,4 +1,4 @@
-## QSS Solver 6.2.3
+## QSS Solver 6.3.0
 The QSS Solver is a modeling and simulation environment for 
 continuous and hybrid systems and it's optimized for large scale model simulation.
 The solver is implemented as a set of modules coded in plain C language, 
@@ -188,6 +188,12 @@ the following dependencies must be installed (**Ubuntu 24.04**):
 * qtbase5-dev-tools
 * rapidjson-dev
 
+On **Ubuntu 26.04**, ATLAS and the versioned Boost package are no longer available. Use the same list with these
+replacements:
+
+* `libatlas-base-dev` -> `libblas-dev` and `liblapack-dev`
+* `libboost1.83-dev` -> `libboost-dev`
+
 Additionally, `flex-old` must be installed:
 `sudo apt install ${QSS_SOLVER_ROOT}/src/mmoc/3rd-party/flex/flex-old.deb`
 
@@ -209,6 +215,71 @@ The simplest way to compile this package is:
 
 * Type `make help` to check the available targets and compile options.
 
+## retQSS (optional)
+
+retQSS is a geometry and particle tracking library for μ-Modelica models. It is built together with the engine
+(`make engine`) and the user libraries (`make usr`). It requires the following additional dependencies:
+
+* libcgal-dev (CGAL 5.0 or later, used header-only)
+* libgmp-dev
+* libmpfr-dev
+
+The build is controlled by the CMake cache option `QSS_ENABLE_RETQSS`:
+
+* `AUTO` (default): retQSS is built only if CGAL, GMP and MPFR are found. Otherwise CMake prints a warning and
+  the rest of the solver is built without it.
+* `ON`: retQSS is required. CMake stops with an error if a dependency is missing.
+* `OFF`: retQSS is not built.
+
+Set it when configuring the top-level build. It is forwarded to the engine and user library builds. From the
+`src` folder:
+
+```bash
+mkdir -p build && cd build
+cmake -DQSS_ENABLE_RETQSS=ON ..
+make && make install
+```
+
+To print the retQSS debug traces, also pass `-DQSS_RETQSS_DEBUG=ON`.
+
+When retQSS is built, `make install` installs:
+
+* `libretqss.a` (`libretqssd.a` for the debug build), the retQSS library.
+* `libretqss-pic.a`, `libretqss-md.a`, `libretqss-boids.a`, `libretqss-covid19.a` and `libretqss-indinf.a`, the
+  domain helper libraries.
+
+The matching μ-Modelica packages are in the `packages` folder: `retQSS.mo`, `retQSS_PIC.mo`, `retQSS_md.mo`,
+`retQSS_boids.mo`, `retQSS_covid19.mo` and `retQSS_indinf.mo`. retQSS models can only be simulated with the
+sequential QSS integrator.
+
+### Running the retQSS examples
+
+The examples are in `models/retqss`, one folder per model, each with its geometry in a `geom` folder:
+
+* `bouncing_ball`: a ball bouncing inside a 3D box.
+* `helix`: a particle following a helical trajectory in a 3D cube mesh.
+* `balls_and_rocks`: balls moving in a geometry with rocks that make them bounce.
+* `plasma`: a simple plasma model using the particle-in-cell method (uses `retQSS_PIC.mo`).
+* `boids`: 3D boids flocking inside a torus (uses `retQSS_boids.mo`).
+
+The models load their geometry from the relative path `geom/<file>.vtk`, so the simulation must be run from the
+example folder. With the `MMOC_*` environment variables set (see `bin/exportvars.sh`), compile and run a model
+from its folder:
+
+```bash
+cd models/retqss/bouncing_ball
+$MMOC_BIN/mmoc bouncing_ball.mo
+make -f bouncing_ball.makefile
+./bouncing_ball
+```
+
+The output trajectories (`.dat` files) and the simulation log (`bouncing_ball.log`) are written to the same
+folder. The other examples are run the same way, replacing `bouncing_ball` with the model name.
+
+The GUI runs simulations in `$MMOC_OUTPUT/<model>`. To run an example from the GUI, first copy its `geom` folder
+there, for example `mkdir -p $MMOC_OUTPUT/bouncing_ball && cp -r models/retqss/bouncing_ball/geom
+$MMOC_OUTPUT/bouncing_ball/`.
+
 ## Running on Windows (WSL)
 
 QSS Solver runs on Windows 11 inside Ubuntu under the Windows Subsystem for Linux (WSL). The GUI is displayed
@@ -223,8 +294,8 @@ through WSLg, which is included in Windows 11, so no X server is needed.
 ### Installation
 
 1. Check your Ubuntu version with `lsb_release -d` and download the matching package:
+   * Ubuntu 26.04: `qss-solver-X.Y.Z-u26.deb`
    * Ubuntu 24.04: `qss-solver-X.Y.Z.deb`
-   * Ubuntu 22.04: `qss-solver-X.Y.Z-u22.deb`
 2. Copy the package into your Linux home folder and install it with `apt`, which also installs the
    required dependencies (`dpkg -i` does not):
 
@@ -262,6 +333,25 @@ work as on Linux, and compiling is much slower.
 
 ## Changelog
 
+## [6.3.0] - 14-12-2026
+
+### Added
+- **retQSS integration**: geometry and particle tracking library for μ-Modelica models, built together with the engine and the user libraries. Controlled by the new `QSS_ENABLE_RETQSS` CMake option (`AUTO` by default: built only if CGAL, GMP and MPFR are found; `ON`; `OFF`).
+- **New retQSS μ-Modelica packages** `retQSS`, `retQSS_PIC`, `retQSS_md`, `retQSS_boids`, `retQSS_covid19` and `retQSS_indinf`, with their domain helper libraries.
+- **Ubuntu 26.04 support**: the solver builds on Ubuntu 26.04 and a new `qss-solver-X.Y.Z-u26.deb` package is provided. `build.sh` detects the Ubuntu release and selects the matching package configuration.
+
+### Fixed
+- **Event handlers** compute the next time of all the reinitialized state variables before updating the derivatives.
+- **Code generation** for external function scalar argument modifiers.
+- **Code generation** for literal string arguments in expressions.
+- **Code generation** for the order of initial variable dependencies.
+- **Concurrent compilations** no longer overwrite each other's temporary files.
+- **Output index** in the batch simulation log.
+- **Compilation** with GCC 15 and CMake 4.
+
+### Changed
+- Generated model makefiles link against `BLAS` and `LAPACK` instead of `ATLAS`, which is no longer available in Ubuntu 26.04.
+
 ## [6.2.3] - 20-11-2026
 
 ### Added
@@ -279,11 +369,6 @@ work as on Linux, and compiling is much slower.
 ### Fixed
 - **Solve loop variable assignment** segfault is fixed.
 - **Code Scanning alerts** from GitHub fixed.
-
-## [6.2.1] - 03-08-2026
-
-### Changed
-- **Differential-mode single-phase PWM inverters**  closed loop models.
 
 ## Licensing
 

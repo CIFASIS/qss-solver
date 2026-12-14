@@ -308,6 +308,7 @@ void QSS_initializeDataStructs(QSS_simulator simulator)
 	int* discretes = (int*) malloc(2*sizeof(int));
 	int* events = (int*) malloc(3*sizeof(int));
 	int* outputs = (int*) malloc(1*sizeof(int));
+	simulator->time = QSS_Time(2,3,0,0,ST_Binary, NULL);
 	_ball1_g = 9.800000e+00;
 	_ball1_m = 1;
 	_init_ball1_y(0) = 10;
@@ -356,7 +357,6 @@ void QSS_initializeDataStructs(QSS_simulator simulator)
 	modelData->event[_idx_event_2].relation = 2;
 	modelData->event[_idx_event_3].direction = -1;
 	modelData->event[_idx_event_3].relation = 0;
-	simulator->time = QSS_Time(2,3,0,0,ST_Binary, NULL);
 		double period[1];
 		period[0] = 0.01;
 		simulator->output = SD_Output("BouncingBall",1,2,2,period,1,0,CI_Sampled,SD_Memory,MOD_output);
